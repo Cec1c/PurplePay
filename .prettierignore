@@ -1,0 +1,7 @@
+node_modules
+dist
+.local
+.reference
+integrations
+scripts/*.ps1
+package-lock.json

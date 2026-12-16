@@ -1,0 +1,46 @@
+# 先复制 .env.example 为 .env，按 docs/QUICKSTART.md 填写四项。
+services:
+  purplepay:
+    build: .
+    env_file: .env
+    environment:
+      # live 仅通过宿主机上的 HTTPS 反代公开，容器内部监听全部接口。
+      PURPLEPAY_MODE: ${PURPLEPAY_MODE:?请在 .env 中设置 PURPLEPAY_MODE=live}
+      PURPLEPAY_HOST: 0.0.0.0
+      PURPLEPAY_PORT: "5189"
+      PURPLEPAY_DB: /app/.local/live.sqlite
+      PURPLEPAY_BACKUP_DIR: /app/.local/backups
+      PURPLEPAY_PUBLIC_URL: ${PURPLEPAY_PUBLIC_URL:?请填写站点的 HTTPS 地址}
+      PURPLEPAY_SESSION_SECRET: ${PURPLEPAY_SESSION_SECRET:?请生成独立会话密钥}
+      PURPLEPAY_ADMIN_KEY: ${PURPLEPAY_ADMIN_KEY:?请生成独立管理密钥}
+    ports:
+      - "127.0.0.1:5189:5189"
+    volumes:
+      # SQLite、WAL 和热备在同一个持久卷，定期把备份另存到异地。
+      - purplepay-data:/app/.local
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5189/api/health').then(async r=>{if(!r.ok||!(await r.json()).ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  purplepay-data:

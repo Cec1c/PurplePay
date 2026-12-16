@@ -1,0 +1,158 @@
+.markdown-body {
+  color: var(--secondary);
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: var(--text);
+  line-height: 1.45;
+  margin: 1.5em 0 0.6em;
+}
+.markdown-body h1 {
+  font-size: 1.6em;
+}
+.markdown-body h2 {
+  font-size: 1.3em;
+}
+.markdown-body h3 {
+  font-size: 1.12em;
+}
+.markdown-body p {
+  margin: 0.8em 0;
+}
+.markdown-body a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.5em;
+}
+.markdown-body blockquote {
+  margin: 1em 0;
+  padding: 0.1em 1em;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+.markdown-body pre {
+  overflow-x: auto;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface-input);
+  white-space: pre;
+}
+.markdown-body code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  font-size: 0.9em;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+}
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.markdown-body table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border-strong);
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.markdown-body th {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+  margin: 1.5em 0;
+}
+.markdown-body input[type="checkbox"] {
+  width: auto;
+}
+.markdown-editor textarea {
+  min-height: 310px;
+  resize: vertical;
+  font-family: Consolas, monospace;
+  line-height: 1.7;
+}
+.markdown-editor .markdown-body {
+  min-height: 310px;
+  padding: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.editor-toolbar small {
+  color: var(--muted);
+}
+.editor-toolbar .segmented {
+  margin: 0;
+}
+.admin-tabs {
+  flex-wrap: wrap;
+}
+.admin-tabs button {
+  flex: 1;
+  white-space: nowrap;
+}
+.egg-setting {
+  padding: 20px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+}
+.egg-setting .egg-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.egg-setting input[type="checkbox"] {
+  width: 38px;
+  height: 22px;
+  accent-color: var(--accent-strong);
+}
+.egg-setting p {
+  color: var(--secondary);
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+.egg-setting kbd {
+  display: block;
+  padding: 12px;
+  text-align: center;
+  color: var(--accent);
+  background: var(--surface-input);
+  border-radius: 8px;
+  margin-top: 16px;
+  letter-spacing: 0.2em;
+}

@@ -1,0 +1,31 @@
+# 放入 nginx 的 http 配置目录，替换域名和证书路径。证书须已签发。
+server {
+    listen 80;
+    server_name pool.example.com;
+    return 308 https://pool.example.com$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name pool.example.com;
+    ssl_certificate /etc/letsencrypt/live/pool.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pool.example.com/privkey.pem;
+    client_max_body_size 6m;
+    # 不记录回调中的一次性票据或收银台参数。
+    access_log off;
+    location / {
+        proxy_pass http://127.0.0.1:5189;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        # 保留原始签名请求头和正文，让 SSE 每次更新立即抵达浏览器。
+        proxy_pass_request_headers on;
+        proxy_buffering off;
+        proxy_cache off;
+        gzip off;
+        proxy_read_timeout 1h;
+    }
+}

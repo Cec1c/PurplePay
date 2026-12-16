@@ -1,0 +1,202 @@
+import type { SkinId, VesselId } from "../shared/vessels";
+export type { SkinId, VesselId } from "../shared/vessels";
+export type Project = {
+  name: string;
+  title: string;
+  goal: number;
+  skin: SkinId;
+  theme?: "dark" | "light";
+  vessel?: VesselId | "auto";
+  revision: number;
+  intro?: string;
+  notice?: string;
+  about?: string;
+  flightEnabled?: boolean;
+  paymentNoticeTitle?: string;
+  paymentNoticeBody?: string;
+};
+export type Pool = {
+  balance: number;
+  raised: number;
+  withdrawn: number;
+  contributions: number;
+  project: Project;
+  updatedAt: number;
+};
+export type Bootstrap = Pool & {
+  csrf: string;
+  mode: "demo" | "live";
+  paymentReady: boolean;
+  authMode: "local" | "forum" | "both";
+  allowRegistration: boolean;
+  mailReady: boolean;
+  forumReady: boolean;
+  forumUrl: string;
+  viewer: {
+    name: string;
+    authenticated: boolean;
+    authType?: "local" | "forum" | null;
+    role: string;
+    avatarUrl?: string | null;
+    forumAdmin?: boolean;
+  };
+};
+export type Order = {
+  id: string;
+  name: string;
+  amount: number;
+  payable: number;
+  received: number;
+  psmInvite?: boolean;
+  note: string;
+  status: "creating" | "pending" | "confirmed" | "expired" | "review";
+  expires: number;
+  created: number;
+  qrUrl: string | null;
+  checkoutUrl: string | null;
+};
+export type Entry = {
+  avatarUrl?: string | null;
+  count?: number;
+  anonymous?: number;
+  id: string;
+  kind: "donation" | "withdrawal" | "adjustment";
+  amount: number;
+  name: string;
+  note: string;
+  reference: string;
+  created: number;
+};
+export type Receipt = {
+  fileUrl?: string;
+  requestKey?: string;
+  id: string;
+  amount: number;
+  title: string;
+  description: string;
+  category: string;
+  actor: string;
+  filename: string;
+  mime: string;
+  created: number;
+};
+export type DayStats = {
+  date: string;
+  income: number;
+  expense: number;
+  adjustment: number;
+  count: number;
+  net: number;
+};
+export type DashboardData = {
+  generatedAt: number;
+  timezone: string;
+  days: number;
+  totals: Pool;
+  today: Omit<DayStats, "date">;
+  sevenDays: Omit<DayStats, "date">;
+  period: Omit<DayStats, "date">;
+  series: DayStats[];
+  calendar: DayStats[];
+  categories: { category: string; amount: number; count: number }[];
+  recent: Entry[];
+};
+export type Profile = {
+  id: string;
+  email: string | null;
+  name: string;
+  role: string;
+  avatarUrl: string | null;
+  authType: "local" | "forum";
+  createdAt: number | null;
+};
+export type MemberProfile = {
+  email: string | null;
+  disabled: boolean;
+  authType: "local" | "forum";
+  id: string;
+  uid: string | null;
+  name: string;
+  avatarUrl?: string | null;
+  role: "admin" | "member";
+  pending: boolean;
+  envAdmin: boolean;
+  forumAdmin: boolean;
+  updated: number;
+  self?: boolean;
+};
+export type ForumUserOption = {
+  id: string;
+  uid: string;
+  name: string;
+  avatarUrl?: string | null;
+  updated: number;
+};
+export type SuspectedOrderCandidate = {
+  orderId: string;
+  providerOrderId: string | null;
+  donorId: string | null;
+  uid: string | null;
+  donorName: string;
+  avatarUrl?: string | null;
+  isForumUser: boolean;
+  requestedAmountCents: number;
+  payableAmountCents: number;
+  note: string;
+  createdAt: number;
+  deltaSeconds: number;
+  deltaLabel: string;
+  confidence: "high" | "medium";
+  matchType: "perpay_exception" | "amount_window" | "amount_typo";
+  reason: string;
+  score: number;
+};
+export type SelectableUnpaidOrder = {
+  orderId: string;
+  donorId: string | null;
+  uid: string | null;
+  donorName: string;
+  avatarUrl?: string | null;
+  isForumUser: boolean;
+  requestedAmountCents: number;
+  payableAmountCents: number;
+  note: string;
+  createdAt: number;
+};
+export type SuspectedCredit = {
+  ledgerEntryId: string;
+  amountCents: number;
+  currency: string;
+  state: string;
+  occurredAt: number;
+  providerOrderNo: string | null;
+  merchantOrderNo: string | null;
+  memo: string;
+  otherAccount: string;
+  exceptions: {
+    exceptionId: string;
+    exceptionType: string;
+    orderId: string | null;
+  }[];
+  ignored: boolean;
+  ignoredAt: number | null;
+  ignoredActor: string | null;
+  ignoredNote: string;
+  nonQrHint: {
+    flagged: boolean;
+    reason: string | null;
+  };
+  candidates: SuspectedOrderCandidate[];
+  recommendedOrderId: string | null;
+  recommendedMode: "order" | "forum" | "anonymous";
+};
+export type SuspectedCreditsResponse = {
+  rows: SuspectedCredit[];
+  selectableOrders: SelectableUnpaidOrder[];
+  forumUsers: ForumUserOption[];
+  summary: {
+    pendingCount: number;
+    ignoredCount: number;
+    autoMatchedCount: number;
+  };
+};

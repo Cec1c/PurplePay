@@ -1,0 +1,153 @@
+.demo-strip {
+  position: relative;
+  z-index: 22;
+  background: var(--surface);
+  color: var(--secondary);
+  border-bottom: 1px solid var(--border);
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 12px;
+  padding: 6px 10px;
+  flex-wrap: wrap;
+}
+.demo-strip :is(span, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.demo-strip em {
+  color: var(--muted);
+  font-style: normal;
+}
+.demo-strip i {
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 100%;
+}
+.demo-strip button {
+  color: var(--accent);
+  min-height: 24px;
+}
+.demo-strip button:last-child {
+  color: var(--muted);
+}
+.demo-strip button:hover {
+  text-decoration: underline;
+}
+/* Let the fixed notification use the viewport even inside a native dialog. */
+.normal-page .modal:has(.demo-inbox) {
+  backdrop-filter: none;
+}
+@keyframes demo-drop {
+  from {
+    transform: translate(250px, var(--drop-start));
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(250px, var(--drop-end));
+    opacity: 0;
+  }
+}
+.demo-gift {
+  animation: demo-drop 2.1s ease-in both;
+}
+.demo-inbox {
+  position: fixed;
+  inset: 26px 26px auto auto;
+  z-index: 50;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 20px;
+  width: 290px;
+  box-shadow: 0 14px 60px #0b08152b;
+  color: var(--text);
+}
+.demo-inbox header,
+.demo-inbox div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--accent);
+}
+.demo-inbox div {
+  justify-content: space-between;
+}
+.demo-inbox p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.demo-inbox strong {
+  font-size: 24px;
+  letter-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.demo-inbox .secondary {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 6px 14px;
+}
+.demo-strip ~ .dashboard-shell .dash-sidebar {
+  top: 38px;
+}
+@media (max-width: 1160px) {
+  /* Let the fixed notification use the viewport even inside a native dialog. */
+  .normal-page .modal:has(.demo-inbox) {
+    backdrop-filter: none;
+  }
+  @keyframes demo-drop {
+    from {
+      transform: translate(250px, var(--drop-start));
+      opacity: 0;
+    }
+    8%,
+    80% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(250px, var(--drop-end));
+      opacity: 0;
+    }
+  }
+  .demo-gift {
+    animation: demo-drop 2.1s ease-in both;
+  }
+  .demo-inbox {
+    position: static;
+    width: auto;
+    padding: 13px 16px;
+    background: var(--accent-soft);
+    box-shadow: none;
+  }
+  .demo-inbox p {
+    margin: 4px 0;
+  }
+}
+@media (max-width: 650px) {
+  .demo-strip {
+    gap: 6px 10px;
+    font-size: 11px;
+  }
+  .demo-strip button {
+    padding: 0;
+  }
+  .demo-strip em {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-gift {
+    display: none;
+  }
+}

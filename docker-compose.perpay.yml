@@ -1,0 +1,78 @@
+# docker compose -f docker-compose.perpay.yml up -d --build
+# 两站同属项目默认网络。订单和通知使用各自的 HTTPS 来源，见 docs/PERPAY-GUIDE.md。
+x-perpay-image: &perpay-image ghcr.io/mashiro0619/perpay:1.2.0
+x-perpay-base: &perpay-base
+  image: *perpay-image
+  init: true
+  user: "1000:1000"
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  stop_grace_period: 7h
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
+services:
+  purplepay:
+    extends:
+      file: docker-compose.yml
+      service: purplepay
+    environment:
+      # 首次配置时还没有 Client ID，避免提前将 SQLite 绑定到不完整的收款来源。
+      PERPAY_URL: "${PERPAY_CLIENT_ID:+${PERPAY_URL}}"
+  perpay:
+    <<: *perpay-base
+    ports:
+      - "127.0.0.1:6190:6190"
+    # 仅传入上游所需配置，保留独立的密钥卷和一次性初始化口令。
+    environment:
+      PERPAY_PUBLIC_URL: ${PERPAY_URL:?请填写独立的收款站点 HTTPS 来源}
+      PERPAY_TRUSTED_PROXY_CIDRS: ${PURPLEPAY_TRUSTED_PROXIES:?请填写宿主机反代在容器端的 IP}
+      PERPAY_SETUP_TOKEN_ENABLED: "true"
+      PERPAY_SECRETS_DIR: /run/perpay-secrets
+    volumes:
+      - perpay-data:/data
+      - perpay-backups:/backups
+      - perpay-secrets:/run/perpay-secrets
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:6190/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 5m
+      retries: 3
+  perpay-backup:
+    <<: *perpay-base
+    network_mode: none
+    command: ["node", "dist/backup/runner.js", "schedule"]
+    environment:
+      PERPAY_DATA_DIR: /data
+      PERPAY_BACKUP_DIR: /backups
+    depends_on:
+      perpay:
+        condition: service_healthy
+    volumes:
+      - perpay-data:/data:ro
+      - perpay-backups:/backups
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "dist/backup/runner.js", "probe"]
+      interval: 5m
+      timeout: 10s
+      start_period: 10m
+      retries: 3
+volumes:
+  purplepay-data:
+  perpay-data:
+  perpay-backups:
+  perpay-secrets:

@@ -1,0 +1,496 @@
+.support-card,
+.normal-page .modal {
+  background:
+    linear-gradient(138deg, var(--glaze), transparent 33%), var(--glass);
+  box-shadow:
+    inset 0 1px var(--glaze),
+    var(--shadow);
+  border: 1px solid var(--border-strong);
+  border-radius: 26px;
+  backdrop-filter: blur(24px);
+  font-variant-numeric: tabular-nums;
+}
+.support-card {
+  padding: clamp(20px, 2.05vw, 32px);
+  overflow-wrap: anywhere;
+}
+.card-topline,
+.card-topline h2,
+.donor-identity,
+.donor-identity button,
+.custom-amount,
+.note-input > span,
+.payment-assurance,
+.checkout-countdown,
+.payment-reading-summary {
+  display: flex;
+  align-items: center;
+}
+.card-topline,
+.note-input > span {
+  justify-content: space-between;
+}
+.card-topline h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  gap: 10px;
+}
+.card-topline svg {
+  color: var(--accent);
+  fill: var(--accent-soft);
+}
+.card-topline > span,
+.note-input small,
+.custom-amount small,
+.donor-identity small,
+.payment-assurance {
+  font-size: 12px;
+  color: var(--muted);
+}
+.amount-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 10px;
+}
+.amount-options button,
+.custom-amount,
+.note-input input {
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-input) 65%, transparent);
+  font-size: 14px;
+}
+.amount-options button {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 19px;
+  font-weight: 550;
+  padding: 10px 0;
+  line-height: 1.55;
+  min-height: 50px;
+}
+.amount-options button > span {
+  font-size: 0.7em;
+  color: var(--secondary);
+}
+.amount-options button.selected {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-input));
+}
+.amount-options button.selected span {
+  color: inherit;
+}
+.amount-check {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+.amount-options button:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.custom-amount {
+  gap: 10px;
+  padding: 0 14px;
+  height: 46px;
+  color: var(--muted);
+}
+.custom-amount input {
+  padding: 7px 0;
+  outline: none;
+  background: transparent;
+  border: 0;
+  font-size: 14px;
+}
+.custom-amount:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.note-input {
+  display: block;
+  margin-top: 21px;
+}
+.note-input > span {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.note-input input {
+  height: 46px;
+  margin-top: 9px;
+}
+.donor-identity {
+  gap: 10px;
+  margin: 21px 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.donor-identity > svg {
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-sizing: content-box;
+}
+.donor-identity small {
+  display: block;
+}
+.donor-identity button {
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+  padding: 0;
+  min-height: 42px;
+}
+.donor-identity button:hover {
+  text-decoration: underline;
+}
+.normal-page .primary {
+  font-size: 14px;
+  border-radius: 13px;
+  min-height: 48px;
+}
+.support-card .contribute-button {
+  width: 100%;
+  font-size: 16px;
+  min-height: 52px;
+  box-shadow: 0 6px 24px -8px #a78aef59;
+}
+.contribute-button > span {
+  flex: 1;
+}
+.contribute-button:hover svg:last-child {
+  transform: translateX(4px);
+}
+.contribute-button svg {
+  transition: transform 0.26s;
+}
+.payment-assurance {
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.normal-page .modal {
+  background:
+    linear-gradient(140deg, var(--accent-soft), transparent 42%), var(--surface);
+}
+.normal-page .modal::backdrop {
+  background: #07051791;
+  backdrop-filter: blur(12px);
+}
+.normal-page .modal-header h2 {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.normal-page .modal-header p,
+.normal-page .modal-footnote,
+.normal-page .modal-copy,
+.normal-page .secondary,
+.normal-page .text-button {
+  font-size: 13px;
+}
+.normal-page .modal-header {
+  align-items: center;
+}
+.payment-reading-summary {
+  gap: 10px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--secondary);
+  padding: 13px 16px;
+  margin-bottom: 20px;
+}
+.payment-reading-summary .payment-reading-symbol {
+  margin: 0;
+  width: auto;
+  height: auto;
+  background: none;
+}
+.payment-reading-summary strong {
+  margin-left: auto;
+  font-size: 20px;
+  color: var(--accent);
+}
+.payment-reading .payment-reading-body {
+  color: var(--secondary);
+  line-height: 1.85;
+  margin-bottom: 12px;
+}
+.payment-reading .payment-reading-cancel {
+  display: flex;
+  margin: 6px auto 0;
+}
+.notice-confirm:disabled {
+  opacity: 0.66;
+}
+.checkout-content,
+.payment-success {
+  text-align: center;
+}
+.checkout-content .back-button {
+  display: flex;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--secondary);
+  margin-top: -6px;
+}
+.checkout-content h2 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.payable-caption,
+.checkout-donor {
+  color: var(--secondary);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.payable-amount {
+  font-size: 36px;
+  display: block;
+  color: var(--accent-strong);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.checkout-donor {
+  margin: 4px 0 16px;
+  overflow-wrap: anywhere;
+}
+.tail-note {
+  font-size: 13px;
+  color: var(--accent);
+  margin: 0 0 14px;
+}
+.checkout-content .qr-frame {
+  width: min(100%, 204px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 10px;
+  box-shadow:
+    0 0 0 5px var(--accent-soft),
+    var(--shadow);
+}
+.checkout-content .qr-frame:has(.demo-qr-label) {
+  padding: 9px 16px 23px;
+}
+.checkout-countdown {
+  justify-content: center;
+  color: var(--secondary);
+  gap: 8px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.checkout-countdown > i {
+  height: 12px;
+  width: 1px;
+  background: var(--border-strong);
+}
+.support-card .payment-success > strong {
+  font-size: 36px;
+}
+.support-card .payment-success .tiny-label {
+  font-size: 13px;
+}
+.support-card .payment-success h2 {
+  font-size: 22px;
+}
+@media (max-width: 1220px) {
+  .support-card {
+    padding: 20px;
+  }
+  .amount-check {
+    width: 10px;
+    right: 3px;
+    top: 2px;
+  }
+  .amount-options {
+    gap: 8px;
+  }
+  .amount-options button {
+    font-size: 17px;
+  }
+  .donor-identity {
+    gap: 6px;
+  }
+  .donor-identity button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1020px) {
+  .support-card {
+    grid-column: 1/-1;
+    padding: 24px;
+  }
+  .support-card:not(.checkout-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 22px;
+    align-items: center;
+  }
+  .card-topline,
+  .support-card > .error-message {
+    grid-column: 1/-1;
+  }
+  .amount-options {
+    grid-area: 2/1/4;
+    align-self: stretch;
+    margin: 0;
+  }
+  .amount-options button {
+    align-items: center;
+  }
+  .custom-amount,
+  .note-input {
+    grid-column: 2;
+    margin: 0;
+  }
+  .donor-identity {
+    grid-column: 1;
+    margin: 0;
+  }
+  .support-card > .payment-assurance {
+    grid-column: 2;
+    margin: 0;
+  }
+  .checkout-card {
+    width: min(100%, 420px);
+    margin: auto;
+  }
+}
+@media (max-width: 660px) {
+  .support-card {
+    padding: clamp(16px, 5vw, 26px);
+    border-radius: 22px;
+  }
+  .support-card:not(.checkout-card) {
+    display: block;
+  }
+  .card-topline h2 {
+    font-size: 20px;
+  }
+  .amount-options {
+    margin: 18px 0 9px;
+  }
+  .note-input {
+    margin: 18px 0;
+  }
+  .note-input input,
+  .custom-amount input {
+    font-size: 16px;
+  }
+  .donor-identity {
+    margin-bottom: 16px;
+  }
+  .support-card > .payment-assurance {
+    margin-top: 12px;
+  }
+  .normal-page .modal {
+    border-radius: 20px;
+  }
+  .normal-page .modal-body {
+    padding: 16px 17px 20px;
+  }
+  .normal-page .modal-header {
+    padding: 16px 17px 10px;
+  }
+  .normal-page .modal-header h2 {
+    font-size: 17px;
+  }
+  .payment-reading-summary {
+    gap: 6px;
+    padding: 10px;
+  }
+  .payment-reading .payment-reading-body {
+    font-size: 14px;
+  }
+  .payment-reading-summary strong {
+    font-size: 18px;
+  }
+  .normal-page .appearance-preview {
+    width: min(80%, 240px);
+  }
+  .normal-page .appearance-content {
+    gap: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .donor-identity > svg {
+    display: none;
+  }
+  .payment-reading-summary {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .normal-page .vessel-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.checkout-content {
+  scroll-margin-top: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .checkout-content,
+  .success-symbol,
+  .amount-check {
+    animation: arrive 0.32s cubic-bezier(0.2, 0.78, 0.36, 1);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 680px) and (min-height: 510px) {
+  .normal-page .appearance-preview {
+    position: sticky;
+    top: -18px;
+    z-index: 2;
+    align-self: stretch;
+    margin: -17px 0 0;
+    max-width: none;
+    width: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0 11px;
+    pointer-events: auto;
+  }
+  .appearance-preview .vessel-scene {
+    width: min(64%, 27dvh);
+    margin: auto;
+  }
+  .appearance-preview .vessel-tools {
+    display: none;
+  }
+  .normal-page .appearance-preview .preview-label {
+    margin: 1px 0 0;
+    font-size: 12px;
+  }
+  .modal-body:has(.appearance-content) {
+    scroll-padding-block-start: calc(28dvh + 46px);
+  }
+  .skin-options > button {
+    gap: 9px;
+    padding: 10px;
+  }
+  .skin-orb {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-height: 509px) and (max-width: 680px) {
+  .normal-page .appearance-preview {
+    position: relative;
+    align-self: center;
+  }
+}

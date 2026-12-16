@@ -1,0 +1,16 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!index.html
+!src/**
+!shared/**
+!server/**
+!scripts/licenses.ts
+!scripts/backup.mjs
+!scripts/promote-admin.mjs
+!LICENSE
+!public/**
+!THIRD_PARTY_NOTICES.md
+!third-party/**

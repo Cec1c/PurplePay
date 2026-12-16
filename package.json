@@ -1,0 +1,49 @@
+{
+  "name": "purplepay",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "server": "node --env-file-if-exists=.env server/index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "check:sanitize": "node scripts/check-sanitization.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node scripts/start-preview.mjs",
+    "format": "prettier --write src shared server scripts tests *.json *.ts *.md docs/*.md",
+    "format:check": "prettier --check src shared server scripts tests *.json *.ts *.md docs/*.md"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@lvcabral/libwebp": "0.2.0",
+    "express": "^5.1.0",
+    "ipaddr.js": "^2.5.0",
+    "jpeg-js": "0.4.4",
+    "lucide-react": "^0.468.0",
+    "matter-js": "^0.20.0",
+    "multer": "^2.0.2",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/matter-js": "^0.20.2",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.2"
+  }
+}

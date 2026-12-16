@@ -1,0 +1,91 @@
+.local-auth,
+.profile-editor {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.profile-editor {
+  margin: 18px 0;
+  border-block: 1px solid var(--border);
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.local-auth .admin-form,
+.profile-editor .admin-form {
+  margin: 0;
+  gap: 12px;
+}
+.profile-editor summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--secondary);
+  cursor: pointer;
+  font-size: 13px;
+}
+.profile-editor details[open] summary {
+  margin-bottom: 14px;
+}
+.code-row,
+.profile-photo,
+.member-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.code-row input {
+  flex: 1;
+  width: 0;
+}
+.code-row .secondary {
+  white-space: nowrap;
+  padding-inline: 14px;
+  font-size: 12px;
+}
+.profile-photo .avatar {
+  width: 58px;
+  height: 58px;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.profile-photo .text-button {
+  margin-right: 10px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.profile-photo input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.profile-photo label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.member-tools {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-members .member-row {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.admin-members .member-info {
+  max-width: 100%;
+}
+.admin-members .member-tools .member-action-btn {
+  width: auto;
+}
+@media (max-width: 560px) {
+  .code-row .secondary {
+    padding-inline: 10px;
+  }
+  .member-tools {
+    width: 100%;
+  }
+  .member-tools button {
+    flex: 1;
+  }
+}
