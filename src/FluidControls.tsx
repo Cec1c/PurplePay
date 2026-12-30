@@ -15,6 +15,8 @@ export function FluidControls({
   change: (next: FluidSettings) => void;
 }) {
   const classic = value.fluidEngine === "classic";
+  const trial = import.meta.env.VITE_STATIC_DEMO === "1" && demo;
+  const title = trial ? "本次体验参数" : "流体物理引擎设置";
   function buttons<T extends string | number>(
     label: string,
     items: readonly T[],
@@ -65,12 +67,12 @@ export function FluidControls({
   return (
     <section
       className={
-        demo ? "fluid-controls" : "default-appearance-settings fluid-controls"
+        trial ? "fluid-controls" : "default-appearance-settings fluid-controls"
       }
-      aria-label={demo ? "本次体验参数" : "流体物理引擎设置"}
+      aria-label={title}
     >
       <div className="appearance-setting-head">
-        <strong>{demo ? "本次体验参数" : "流体物理引擎设置"}</strong>
+        <strong>{title}</strong>
         <button type="button" onClick={() => change({ ...fluidDefaults })}>
           恢复推荐默认值
         </button>
