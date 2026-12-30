@@ -4,6 +4,8 @@ import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const limit = 2 * 1024 * 1024;
+const fluidDemoPath = "docs/screenshots/fluid-demo.gif";
+const fluidDemoLimit = 6 * 1024 * 1024;
 const musicLimit = 16 * 1024 * 1024;
 const rules = [
   [
@@ -58,6 +60,8 @@ const attributions = new Set([
 ]);
 // Manually reviewed synthetic images. Review replacements before updating.
 const screenshots = {
+  [fluidDemoPath]:
+    "aac99e83970a0197a3c1b5892274a9ff8459a86a6f85983c06ebb377f4d6709b",
   "docs/screenshots/01-hero-dark.png":
     "81876b47559b9c8020de26cc49473755d5a7f3efa75ad2b98b90e2aa26990db0",
   "docs/screenshots/02-hero-light.png":
@@ -139,15 +143,24 @@ function checkPath(source, path) {
   else return true;
   return false;
 }
+// Limit reads per path, then verify the reviewed content in verifyFile.
+function withinLimit(source, path, size) {
+  const max = reviewedMusicHash(path)
+    ? musicLimit
+    : path === fluidDemoPath
+      ? fluidDemoLimit
+      : limit;
+  if (size <= max) return true;
+  report(source, path, `over ${max / (1024 * 1024)} MiB`);
+  return false;
+}
 function verifyFile(source, path, bytes, cache) {
   const expectedMusic = reviewedMusicHash(path);
   if (expectedMusic) {
-    if (!bytes) return report(source, path, "over 16 MiB");
     if (hash(bytes) !== expectedMusic)
       return report(source, path, "unreviewed audio");
     return;
   }
-  if (!bytes) return report(source, path, "over 2 MiB");
   if (
     (path.startsWith("docs/screenshots/") ||
       path.startsWith("docs/architecture/")) &&
@@ -166,13 +179,8 @@ function disk(source, path) {
   const stat = lstatSync(path, { throwIfNoEntry: false });
   if (!stat && source === "worktree") return;
   if (!stat?.isFile()) return report(source, path, "not a regular file");
-  const maxBytes = reviewedMusicHash(path) ? musicLimit : limit;
-  verifyFile(
-    source,
-    path,
-    stat.size > maxBytes ? null : readFileSync(path),
-    new Map(),
-  );
+  if (withinLimit(source, path, stat.size))
+    verifyFile(source, path, readFileSync(path), new Map());
 }
 function scanDist(dir) {
   if (!lstatSync(dir, { throwIfNoEntry: false })?.isDirectory())
@@ -243,19 +251,11 @@ function scanBlobs() {
   for (const [i, id] of ids.entries()) {
     const [oid, type, length] = sizes[i].split(" ");
     if (oid !== id || type !== "blob") throw new Error();
-    const entries = blobs.get(id);
-    const maxBytes = entries.every((e) => reviewedMusicHash(e.path))
-      ? musicLimit
-      : limit;
-    if (Number(length) > maxBytes) {
-      for (const { source, path } of entries)
-        report(
-          source,
-          path,
-          reviewedMusicHash(path) ? "over 16 MiB" : "over 2 MiB",
-        );
-      continue;
-    }
+    const entries = blobs
+      .get(id)
+      .filter(({ source, path }) => withinLimit(source, path, Number(length)));
+    if (!entries.length) continue;
+    blobs.set(id, entries);
     if (size > 16 * 1024 * 1024) flush();
     batch.push(id);
     size += Number(length) + 128;

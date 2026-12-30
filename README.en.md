@@ -11,10 +11,13 @@ A self-hosted funding page for one community or project. The water level follows
 
 ![Dark theme, liquid balance and ledger](docs/screenshots/01-hero-dark.png)
 
+<p align="center"><img src="docs/screenshots/fluid-demo.gif" width="460" alt="A latte splashes over the rim of a rocking glass mug, turns to moonlit mist and pours back in from above" /></p>
+
 > [!NOTE]
 > The demo link becomes available after the first Pages deployment. The demo runs locally in your browser. Use fictional details and a disposable password. Verification codes appear on screen. No money changes hands. Reset clears the demo data.
 
-- Drag the vessel or use the arrow keys. Choose from five project vessels, four personal shapes and five liquid skins, including [dark roast latte](docs/screenshots/02-hero-light.png).
+- Drag the vessel or use the arrow keys to set the crystals rolling. Matter.js handles the crystals while Endoh 2D SPH simulates the liquid in real time. Droplets splash over the rim, turn to moonlit mist at the base and pour back in from above. Choose from five project vessels, four personal shapes and five liquid skins, including [dark roast latte](docs/screenshots/02-hero-light.png).
+- Try the 80%, 100% and 120% speed presets in the demo’s fluid panel. In the admin dashboard, set the default speed (15%–150%, initially 100%), particle count, viscosity and pour height.
 - [Register](docs/screenshots/04-auth-profile.png), upload an avatar, then try a [simulated contribution](docs/screenshots/03-demo-payment.png). After the three-second notice, confirm the simulated payment to watch the balance rise.
 - Switch to the [admin dashboard](docs/screenshots/05-admin-dashboard.png) to review unmatched credits, publish expenses and manage members.
 

@@ -8,13 +8,13 @@ export type FluidSettings = {
 };
 export const fluidDefaults: Readonly<FluidSettings> = Object.freeze({
   fluidEngine: "endoh",
-  fluidTimeScale: 45,
+  fluidTimeScale: 100,
   fluidFineness: 1000,
   fluidViscosity: 0.35,
   fluidSpoutHeight: 115,
 });
 export const fluidBounds = {
-  fluidTimeScale: { min: 15, max: 100, step: 5 },
+  fluidTimeScale: { min: 15, max: 150, step: 5 },
   fluidViscosity: { min: 0.2, max: 2, step: 0.05 },
   fluidSpoutHeight: { min: 30, max: 150, step: 5 },
 } as const;

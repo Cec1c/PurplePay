@@ -1111,7 +1111,8 @@ export function createEndohFluid(
     while (carry >= 1 - 1e-8) {
       carry -= 1;
       adjustVolume();
-      const steps = rate > 0.65 ? 3 : 2;
+      // At 150%, four substeps limit travel to 3.41 px (smallest kernel radius 13.2 px).
+      const steps = rate > 1 ? 4 : rate > 0.65 ? 3 : 2;
       for (let k = 0; k < steps; k++)
         stepSPH(
           (motion.gravityX / 0.7) * BASE_GRAVITY,

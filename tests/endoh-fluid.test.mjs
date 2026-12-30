@@ -66,31 +66,32 @@ test("capacity follows chamber area and mouth width for additional vessels", () 
     false,
   );
 });
-for (const vessel of vessels)
-  for (const fluidFineness of [500, 1000, 1400]) {
-    test(
-      vessel.styleId +
-        " " +
-        fluidFineness +
-        " caps at 142%, stays inside and sleeps after a whip",
-      () => {
-        const f = createEndohFluid(vessel, 1.42, { fluidFineness });
+for (const fluidTimeScale of [100, 150])
+  for (const vessel of vessels)
+    for (const fluidFineness of [500, 1000, 1400]) {
+      test(`${vessel.styleId} ${fluidFineness} at ${fluidTimeScale}% caps at 142%, stays inside and sleeps after a whip`, () => {
+        const f = createEndohFluid(vessel, 1.42, {
+          fluidFineness,
+          fluidTimeScale,
+        });
         assert.equal(
           f.vessel.openTop,
           !["cola", "flask"].includes(vessel.styleId),
         );
         const n = Math.round((cap[vessel.styleId] * fluidFineness) / 1000);
         assert.equal(f.count, n);
+        check(f);
         const vertical = f.vy.slice();
-        f.applyDragImpulse(80);
+        // A leftward drag gives the liquid a rightward impulse, reinforcing the whip.
+        f.applyDragImpulse(-80);
         f.applySloshWhip(1);
         assert.deepEqual(f.vy, vertical);
         for (let i = 0; i < 2100 && !f.sleeping; i++) {
           f.step(dt);
           assert.equal(f.count, n);
-          if (i % 15 === 0) check(f);
+          assert.equal(f.dissolved - f.returned, f.pending);
+          check(f);
         }
-        check(f);
         assert.ok(
           f.sleeping,
           JSON.stringify([
@@ -104,13 +105,23 @@ for (const vessel of vessels)
         );
         assert.equal(f.dissolved, f.returned);
         assert.equal(f.pending + f.airborne + f.spilled, 0);
-        if (vessel.openTop) assert.ok(f.dissolved > 0);
+        if (f.vessel.openTop) assert.ok(f.dissolved > 0);
         const steps = f.simSteps;
         f.step(dt);
         assert.equal(f.simSteps, steps);
-      },
-    );
-  }
+      });
+    }
+test("default flow runs at 100% and switches to four substeps above 100%", () => {
+  const f = createEndohFluid(vessels[0], 0.1);
+  const normal = createEndohFluid(vessels[0], 0.1, { fluidTimeScale: 100 });
+  f.step(dt);
+  normal.step(dt);
+  assert.deepEqual(f.py, normal.py);
+  const before = f.simSteps;
+  f.configure({ fluidTimeScale: 150 });
+  f.step(dt);
+  assert.equal(f.simSteps - before, 4);
+});
 test("world stream ignores ±55px and ±9°; a missed neck returns by the spout", () => {
   const f = createEndohFluid(
     vessels.find((v) => v.styleId === "cola"),
@@ -160,7 +171,7 @@ test("motion has bounded vertical gravity, real-time sleep and independent simul
     m.step(dt);
     assert.ok(m.gravityY / 0.7 >= 0.72 && m.gravityY <= 0.945);
   }
-  for (const fluidTimeScale of [15, 100]) {
+  for (const fluidTimeScale of [15, 45, 100, 150]) {
     const f = createEndohFluid(vessels[0], 0, { fluidTimeScale });
     for (let i = 0; i < 179; i++) f.step(dt);
     assert.equal(f.sleeping, false);

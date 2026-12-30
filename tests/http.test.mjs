@@ -1120,11 +1120,11 @@ test("fluid settings use the project revision, reject invalid input and stream t
     }
     const initial = await event();
     assert.equal(initial.project.fluidEngine, "endoh");
-    assert.equal(initial.project.fluidTimeScale, 45);
+    assert.equal(initial.project.fluidTimeScale, 100);
     const patch = (next) => c.call("/api/admin/project", "PATCH", next);
     for (const [key, invalid] of Object.entries({
       fluidEngine: ["other", false, null],
-      fluidTimeScale: [14, 101, 44.5, "45"],
+      fluidTimeScale: [14, 151, 44.5, "45"],
       fluidFineness: [600, "500", true],
       fluidViscosity: [0.19, 2.001, null, "0.5"],
       fluidSpoutHeight: [29, 151, 55.5, "80"],
@@ -1134,7 +1134,7 @@ test("fluid settings use the project revision, reject invalid input and stream t
     assert.equal(f.store.getMeta("project").revision, project.revision);
     const values = {
       fluidEngine: "classic",
-      fluidTimeScale: 70,
+      fluidTimeScale: 150,
       fluidFineness: 1400,
       fluidViscosity: 1.17,
       fluidSpoutHeight: 135,
@@ -1154,6 +1154,9 @@ test("fluid settings use the project revision, reject invalid input and stream t
     assert.deepEqual((await event()).project, updated.data.project);
     for (const k of Object.keys(values))
       assert.equal(updated.data.project[k], next.project[k]);
+    const slow = await patch({ ...updated.data.project, fluidTimeScale: 15 });
+    assert.equal(slow.status, 200);
+    assert.equal((await event()).project.fluidTimeScale, 15);
   } finally {
     controller.abort();
     await f.close();

@@ -90,7 +90,7 @@ export function FluidControls({
           {slider("fluidTimeScale", "时间流速", "%")}
           {buttons(
             "流速快捷设置",
-            [40, 45, 50],
+            [80, 100, 120],
             value.fluidTimeScale,
             (fluidTimeScale) => change({ ...value, fluidTimeScale }),
             (n) => n + "%",

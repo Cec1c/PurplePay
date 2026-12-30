@@ -205,14 +205,14 @@ test("demo fluid defaults, strict updates, revisions and broadcasts survive relo
   const boot = await call("/bootstrap");
   const defaults = {
     fluidEngine: "endoh",
-    fluidTimeScale: 45,
+    fluidTimeScale: 100,
     fluidFineness: 1000,
     fluidViscosity: 0.35,
     fluidSpoutHeight: 115,
   };
   const config = {
     fluidEngine: "classic",
-    fluidTimeScale: 40,
+    fluidTimeScale: 150,
     fluidFineness: 1400,
     fluidViscosity: 1.25,
     fluidSpoutHeight: 145,
@@ -228,7 +228,8 @@ test("demo fluid defaults, strict updates, revisions and broadcasts survive relo
     { fluidEngine: "test" },
     { fluidEngine: false },
     { fluidFineness: "500" },
-    { fluidTimeScale: 12 },
+    { fluidTimeScale: 14 },
+    { fluidTimeScale: 151 },
     { fluidTimeScale: 55.5 },
     { fluidViscosity: Infinity },
     { fluidViscosity: "1" },
@@ -257,6 +258,9 @@ test("demo fluid defaults, strict updates, revisions and broadcasts survive relo
     assert.equal(view.balance, boot.balance);
   }
   assert.deepEqual(JSON.parse(records.get(storageKey)).project, remote.project);
+  const slow = await save({ ...remote.project, fluidTimeScale: 15 });
+  assert.equal(slow.project.fluidTimeScale, 15);
+  assert.equal((await tab("visitor")("/bootstrap")).project.fluidTimeScale, 15);
 });
 test("quick pours use the shared demo pool and cannot set arbitrary amounts", async () => {
   const { call, tab, events } = demo();
