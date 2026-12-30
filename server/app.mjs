@@ -1,3 +1,4 @@
+import { validateFluidSettingsPatch } from "../shared/fluidSettings.ts";
 import { matchesMember } from "../shared/memberSearch.ts";
 import { validateAvatar } from "./avatar.mjs";
 import { Accounts, avatarUrl } from "./accounts.mjs";
@@ -752,6 +753,12 @@ export function createApp(config, store, options = {}) {
   });
   app.patch("/api/admin/project", admin, (req, res) => {
     const current = store.getMeta("project");
+    let fluidPatch;
+    try {
+      fluidPatch = validateFluidSettingsPatch(req.body);
+    } catch (error) {
+      throw new AppError(400, error.message);
+    }
     if (
       req.body.flightEnabled !== undefined &&
       typeof req.body.flightEnabled !== "boolean"
@@ -764,6 +771,7 @@ export function createApp(config, store, options = {}) {
     if (vessel !== "auto" && !vessels.some((item) => item.id === vessel))
       throw new AppError(400, "请选择已有容器");
     const input = {
+      ...fluidPatch,
       name: text(req.body.name, 40, 2),
       title: text(req.body.title, 50, 2),
       goal: amount(req.body.goal, 100000000000),

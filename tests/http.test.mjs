@@ -1090,3 +1090,72 @@ test("PerPay failures use local messages and trace IDs for browser responses and
     /UPSTREAM_SECRET|never disclose/,
   );
 });
+
+test("fluid settings use the project revision, reject invalid input and stream to visitors", async () => {
+  const f = await fixture();
+  const controller = new AbortController();
+  try {
+    const c = f.client();
+    await c.call("/api/bootstrap");
+    await c.call("/api/auth/demo", "POST", { role: "admin" });
+    const { project } = (await c.call("/api/bootstrap")).data;
+    const stream = await fetch(f.base + "/api/events", {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
+    });
+    const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending = "";
+    async function event() {
+      while (true) {
+        const end = pending.indexOf("\n\n");
+        if (end < 0) {
+          const { value, done } = await reader.read();
+          assert.equal(done, false);
+          pending += value;
+          continue;
+        }
+        const line = pending.slice(0, end);
+        pending = pending.slice(end + 2);
+        if (line.startsWith("data: ")) return JSON.parse(line.slice(6));
+      }
+    }
+    const initial = await event();
+    assert.equal(initial.project.fluidEngine, "endoh");
+    assert.equal(initial.project.fluidTimeScale, 45);
+    const patch = (next) => c.call("/api/admin/project", "PATCH", next);
+    for (const [key, invalid] of Object.entries({
+      fluidEngine: ["other", false, null],
+      fluidTimeScale: [14, 101, 44.5, "45"],
+      fluidFineness: [600, "500", true],
+      fluidViscosity: [0.19, 2.001, null, "0.5"],
+      fluidSpoutHeight: [29, 151, 55.5, "80"],
+    }))
+      for (const v of invalid)
+        assert.equal((await patch({ ...project, [key]: v })).status, 400);
+    assert.equal(f.store.getMeta("project").revision, project.revision);
+    const values = {
+      fluidEngine: "classic",
+      fluidTimeScale: 70,
+      fluidFineness: 1400,
+      fluidViscosity: 1.17,
+      fluidSpoutHeight: 135,
+    };
+    const saved = await patch({ ...project, ...values });
+    assert.equal(saved.status, 200);
+    const next = await event();
+    assert.deepEqual(next.project, saved.data.project);
+    assert.equal(next.balance, initial.balance);
+    for (const [k, v] of Object.entries({ ...values, fluidViscosity: 1.15 }))
+      assert.equal(next.project[k], v);
+    assert.equal((await patch(project)).status, 409);
+    const legacy = { ...next.project, notice: "兼容旧表单" };
+    for (const k of Object.keys(values)) delete legacy[k];
+    const updated = await patch(legacy);
+    assert.equal(updated.status, 200);
+    assert.deepEqual((await event()).project, updated.data.project);
+    for (const k of Object.keys(values))
+      assert.equal(updated.data.project[k], next.project[k]);
+  } finally {
+    controller.abort();
+    await f.close();
+  }
+});

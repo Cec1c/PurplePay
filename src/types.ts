@@ -1,6 +1,7 @@
 import type { SkinId, VesselId } from "../shared/vessels";
 export type { SkinId, VesselId } from "../shared/vessels";
-export type Project = {
+import type { FluidSettings } from "../shared/fluidSettings";
+export type Project = Partial<FluidSettings> & {
   name: string;
   title: string;
   goal: number;

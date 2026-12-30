@@ -49,7 +49,7 @@ export function CrystalBed({
   fluid: RefObject<FluidSurface>;
   motion: RefObject<VesselMotion>;
   wakePhysics: RefObject<(() => void) | null>;
-  wakeFluid?: () => void;
+  wakeFluid?: (x: number, speed: number) => void;
   mode?: "crystal" | "sand";
   paused?: boolean;
 }) {
@@ -99,7 +99,7 @@ export function CrystalBed({
             Math.min(76, body.velocity.y * 12),
             16,
           );
-          wakeFluidRef.current?.();
+          wakeFluidRef.current?.(body.position.x, body.velocity.y);
         }
         wet.set(id, submerged);
       }

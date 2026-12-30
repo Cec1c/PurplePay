@@ -2,7 +2,7 @@ import {
   chooseVessel as selectCapacity,
   skins,
   vessels,
-} from "../shared/vessels";
+} from "../shared/vessels.ts";
 import type {
   SkinId,
   VesselId as ProjectId,

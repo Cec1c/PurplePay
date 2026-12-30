@@ -1,3 +1,4 @@
+import { normalizeFluidSettings } from "../shared/fluidSettings.ts";
 import { avatarUrl } from "./accounts.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -460,6 +461,7 @@ export class Store {
     });
   }
   summary() {
+    const project = this.getMeta("project");
     const totals = this.db
       .prepare(
         `SELECT COALESCE(SUM(amount),0) balance, COALESCE(SUM(CASE WHEN kind IN ('donation','adjustment') THEN amount ELSE 0 END),0) raised, -COALESCE(SUM(CASE WHEN kind='withdrawal' THEN amount ELSE 0 END),0) withdrawn, COUNT(CASE WHEN kind='donation' THEN 1 END) contributions FROM ledger`,
@@ -471,7 +473,8 @@ export class Store {
         theme: "dark",
         vessel: "auto",
         ...paymentNoticeDefaults,
-        ...this.getMeta("project"),
+        ...project,
+        ...normalizeFluidSettings(project),
       },
       updatedAt:
         this.db.prepare("SELECT MAX(created) t FROM ledger").get().t ||

@@ -199,3 +199,80 @@ test("static orders expire without credit, rejected avatars and failed writes ne
   assert.equal(events.at(-1).balance, 268050);
   assert.equal((await call("/me/profile")).avatarUrl, null);
 });
+
+test("demo fluid defaults, strict updates, revisions and broadcasts survive reloading", async () => {
+  const { call, tab, records, events } = demo();
+  const boot = await call("/bootstrap");
+  const defaults = {
+    fluidEngine: "endoh",
+    fluidTimeScale: 45,
+    fluidFineness: 1000,
+    fluidViscosity: 0.35,
+    fluidSpoutHeight: 115,
+  };
+  const config = {
+    fluidEngine: "classic",
+    fluidTimeScale: 40,
+    fluidFineness: 1400,
+    fluidViscosity: 1.25,
+    fluidSpoutHeight: 145,
+  };
+  for (const [key, value] of Object.entries(defaults))
+    assert.equal(boot.project[key], value);
+  const save = (next) => call("/admin/project", "PATCH", next);
+  await assert.rejects(save(boot.project), /管理员/);
+  await call("/auth/demo", "POST", { role: "admin" });
+  const snapshot = records.get(storageKey);
+  const count = events.length;
+  for (const bad of [
+    { fluidEngine: "test" },
+    { fluidEngine: false },
+    { fluidFineness: "500" },
+    { fluidTimeScale: 12 },
+    { fluidTimeScale: 55.5 },
+    { fluidViscosity: Infinity },
+    { fluidViscosity: "1" },
+    { fluidSpoutHeight: 160 },
+    { fluidSpoutHeight: null },
+  ])
+    await assert.rejects(save({ ...boot.project, ...bad }), /流体/);
+  assert.equal(records.get(storageKey), snapshot);
+  assert.equal(events.length, count);
+  const saved = await save({
+    ...boot.project,
+    ...config,
+    fluidViscosity: 1.247,
+  });
+  assert.deepEqual(saved, events.at(-1));
+  assert.equal(saved.project.revision, boot.project.revision + 1);
+  await assert.rejects(save(boot.project), /刷新/);
+  const old = { ...saved.project };
+  for (const key of Object.keys(config)) delete old[key];
+  const legacy = await save(old);
+  const refreshed = await tab("visitor")("/bootstrap");
+  const remote = await tab("observer")("/pool");
+  for (const view of [saved, legacy, refreshed, remote, events.at(-1)]) {
+    for (const [key, value] of Object.entries(config))
+      assert.equal(view.project[key], value);
+    assert.equal(view.balance, boot.balance);
+  }
+  assert.deepEqual(JSON.parse(records.get(storageKey)).project, remote.project);
+});
+test("quick pours use the shared demo pool and cannot set arbitrary amounts", async () => {
+  const { call, tab, events } = demo();
+  const initial = await call("/bootstrap");
+  const pour = (amount) => call("/demo/inject", "POST", { amount });
+  for (const bad of [0, "1000", 2500, -1, null])
+    await assert.rejects(pour(bad));
+  assert.equal(events.length, 0);
+  await Promise.all(
+    [1000, 5000, 20000].map(async (value) =>
+      assert.equal((await pour(value)).received, value),
+    ),
+  );
+  const after = await tab("viewer")("/pool");
+  assert.equal(after.balance, initial.balance + 26000);
+  assert.equal(after.contributions, initial.contributions + 3);
+  assert.equal(after.project.revision, initial.project.revision);
+  assert.deepEqual(after, events.at(-1));
+});

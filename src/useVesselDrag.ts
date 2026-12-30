@@ -6,6 +6,7 @@ export function useVesselDrag(
   motion: RefObject<VesselMotion>,
   wake: () => void,
   travel: number,
+  onDragVelocity?: (dragSpeedX: number) => void,
 ) {
   const svg = useRef<SVGSVGElement>(null);
   const gesture = useRef<{
@@ -17,6 +18,8 @@ export function useVesselDrag(
     baseY: number;
     touch: boolean;
     moved: boolean;
+    lastX: number;
+    lastTime: number;
   } | null>(null);
   const suppressClickUntil = useRef(0);
 
@@ -78,6 +81,8 @@ export function useVesselDrag(
         baseY: motion.current.y,
         touch: event.pointerType === "touch",
         moved: false,
+        lastX: event.clientX,
+        lastTime: event.timeStamp,
       };
     },
     onPointerMove(event: PointerEvent<SVGSVGElement>) {
@@ -103,6 +108,13 @@ export function useVesselDrag(
         event.currentTarget.setAttribute("data-dragging", "true");
       }
       event.preventDefault();
+      const elapsed = Math.max(8, event.timeStamp - active.lastTime);
+      const speed =
+        ((event.clientX - active.lastX) * active.scale * 16.67) / elapsed;
+      active.lastX = event.clientX;
+      active.lastTime = event.timeStamp;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        onDragVelocity?.(speed);
       motion.current.drag(x, y, travel);
       wake();
     },

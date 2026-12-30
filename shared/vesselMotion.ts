@@ -96,9 +96,10 @@ export class VesselMotion {
       const radians = (this.angle * Math.PI) / 180;
       // Gravity in the bottle's moving frame: tilt plus bounded inertia.
       this.gravityX = clamp(0.7 * Math.sin(radians) - ax / 9500, 0.85);
+      const inertiaY = Math.max(-0.28, Math.min(0.35, -ay / (11000 * 0.7)));
       this.gravityY = Math.max(
-        0.25,
-        Math.min(1.15, 0.7 * Math.cos(radians) - ay / 11000),
+        0.504,
+        Math.min(0.945, 0.7 * (Math.cos(radians) + inertiaY)),
       );
       this.accumulator -= dt;
       elapsed += dt;

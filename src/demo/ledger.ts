@@ -1,3 +1,4 @@
+import { normalizeFluidSettings } from "../../shared/fluidSettings.ts";
 import type {
   DashboardData,
   DayStats,
@@ -11,7 +12,7 @@ export function summary(s: DemoState): Pool {
   const raised = s.donations.reduce((n, g) => n + g.amount, 0);
   const withdrawn = s.receipts.reduce((n, r) => n + r.amount, 0);
   return {
-    project: s.project,
+    project: { ...s.project, ...normalizeFluidSettings(s.project) },
     balance: raised - withdrawn,
     raised,
     withdrawn,

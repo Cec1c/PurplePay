@@ -1,3 +1,5 @@
+import { normalizeFluidSettings } from "../shared/fluidSettings";
+import { FluidControls } from "./FluidControls";
 import {
   memo,
   useDeferredValue,
@@ -142,6 +144,9 @@ export function AdminPanel({
   const [paymentNoticeBody, setPaymentNoticeBody] = useState(
     data.project.paymentNoticeBody ?? paymentNoticeDefaults.paymentNoticeBody,
   );
+  const [fluid, setFluid] = useState(() =>
+    normalizeFluidSettings(data.project),
+  );
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -176,6 +181,7 @@ export function AdminPanel({
     setSkin(data.project.skin);
     setDefaultTheme(data.project.theme === "light" ? "light" : "dark");
     setDefaultVessel(data.project.vessel || "auto");
+    setFluid(normalizeFluidSettings(data.project));
     setFlightEnabled(data.project.flightEnabled ?? false);
     setPaymentNoticeTitle(
       data.project.paymentNoticeTitle ??
@@ -310,6 +316,7 @@ export function AdminPanel({
           skin,
           theme: defaultTheme,
           vessel: defaultVessel,
+          ...fluid,
           revision: revision.current,
           intro,
           notice,
@@ -727,6 +734,13 @@ export function AdminPanel({
               </div>
             </div>
           </section>
+          <FluidControls
+            value={fluid}
+            change={(next) => {
+              setFluid(next);
+              setDirty(true);
+            }}
+          />
         </>
       ) : tab === "content" ? (
         <div className="markdown-editor">

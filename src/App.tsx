@@ -1,4 +1,9 @@
 import {
+  normalizeFluidSettings,
+  type FluidSettings,
+} from "../shared/fluidSettings";
+import { FluidPanel } from "./demo/FluidPanel";
+import {
   lazy,
   Suspense,
   useCallback,
@@ -151,7 +156,18 @@ export function App() {
       if (saved === "auto") return "auto";
       return vessels.find((v) => v.id === saved)?.id || null;
     }),
-    [impulse, setImpulse] = useState(0);
+    [impulse, setImpulse] = useState(0),
+    [impact, setImpact] = useState(0),
+    [shake, setShake] = useState(0),
+    [panelOpen, setPanelOpen] = useState(false),
+    [trial, setTrial] = useState<{
+      revision: number;
+      value: FluidSettings;
+    } | null>(null);
+  function onImpact(received: number) {
+    setImpact(received);
+    setImpulse((n) => n + 1);
+  }
   const [ledger, setLedger] = useState<{ rows: Entry[]; total: number }>(
       () => initialHydrated.current?.ledger ?? { rows: [], total: 0 },
     ),
@@ -616,6 +632,10 @@ export function App() {
         )}
       </main>
     );
+  const fluidSettings =
+    staticDemo && trial?.revision === data.project.revision
+      ? trial.value
+      : normalizeFluidSettings(data.project);
   const effectiveVessel: VesselId | "auto" =
       userVessel ?? data.project.vessel ?? "auto",
     hasBalance = Number.isSafeInteger(data.balance),
@@ -654,6 +674,17 @@ export function App() {
               <i />
               在线交互演示 <em>· 数据保存在本地浏览器</em>
             </span>
+            {!adminPage && (
+              <button
+                className="fluid-toggle"
+                aria-expanded={panelOpen}
+                aria-controls="fluid-panel"
+                onClick={() => setPanelOpen((open) => !open)}
+              >
+                <Droplets size={15} /> 流体体验面板
+                <span aria-hidden="true">{panelOpen ? "−" : "+"}</span>
+              </button>
+            )}
             <button
               disabled={authBusy}
               onClick={async () => {
@@ -684,6 +715,20 @@ export function App() {
               重置演示数据
             </button>
           </aside>
+        )}
+        {staticDemo && panelOpen && !adminPage && (
+          <FluidPanel
+            settings={fluidSettings}
+            onChange={(value) =>
+              setTrial({ revision: data.project.revision, value })
+            }
+            onReset={() => setTrial(null)}
+            onShake={() => setShake((n) => n + 1)}
+            onInject={(received) => {
+              onImpact(received);
+              void currentLoadLedger.current?.(true);
+            }}
+          />
         )}
         <a className="skip-link" href="#main">
           跳到主要内容
@@ -930,15 +975,18 @@ export function App() {
                     impulse={impulse}
                     receipts={receipts}
                     onReceipt={openReceipt}
-                    paused={flight.revealed}
+                    paused={flight.revealed || dialog === "appearance"}
+                    impact={impact}
+                    shake={shake}
+                    fluidSettings={fluidSettings}
                   />
                 </div>
                 <Payment
                   data={data}
                   sessionReady={bootReady}
                   onLogin={() => openDialog("login")}
-                  onImpact={() => {
-                    setImpulse((v) => v + 1);
+                  onImpact={(received) => {
+                    onImpact(received);
                     void refresh();
                     void currentLoadLedger.current?.(true);
                   }}
@@ -1438,6 +1486,7 @@ export function App() {
                   skinId={currentSkin}
                   vesselStyle={effectiveVessel}
                   impulse={0}
+                  fluidSettings={fluidSettings}
                   receipts={receipts}
                   onReceipt={openReceipt}
                 />

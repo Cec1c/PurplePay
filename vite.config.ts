@@ -21,6 +21,8 @@ export default defineConfig({
     },
   ],
   build: {
+    // Even the smallest font subsets must satisfy the live font-src 'self' policy.
+    assetsInlineLimit: (path) => (/\.woff2?$/i.test(path) ? false : undefined),
     rollupOptions: {
       output: {
         manualChunks(id) {

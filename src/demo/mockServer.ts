@@ -1,3 +1,4 @@
+import { validateFluidSettingsPatch } from "../../shared/fluidSettings.ts";
 import QRCode from "qrcode";
 import { matchesMember } from "../../shared/memberSearch.ts";
 import {
@@ -345,6 +346,7 @@ async function admin(
     s.project = {
       ...s.project,
       ...patch,
+      ...validateFluidSettingsPatch(patch),
       name: required(b.name, 40),
       title: required(b.title, 50),
       goal: amount(b.goal, 100000000000),
@@ -426,7 +428,13 @@ export function createMockServer(
         },
       };
     else if (path === "/pool") result = summary(s);
-    else if (path === "/ledger") result = ledger(s, query);
+    else if (path === "/demo/inject" && method === "POST") {
+      const value = amount(ctx.input.amount);
+      if (![1000, 5000, 20000].includes(value))
+        throw new Error("请选择预设演示金额。");
+      postDonation(s, value, now, user?.id ?? null, "流体体验");
+      result = { received: value };
+    } else if (path === "/ledger") result = ledger(s, query);
     else if (path === "/receipts") result = { rows: s.receipts, canView: true };
     else if (path.startsWith("/auth/") && write) result = await auth(ctx, path);
     else if (path.startsWith("/me/"))

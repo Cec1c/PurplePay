@@ -481,7 +481,75 @@ h1 {
     animation: none;
   }
 }
+.vessel-scale-stage {
+  position: relative;
+  isolation: isolate;
+  transform-origin: 50% 52%;
+}
+.vessel-tools {
+  z-index: 15;
+}
+.vessel-scene[data-overflow="true"] .vessel-tools {
+  margin-top: 6%;
+}
+.vessel-scene[data-overflow="true"] .vessel-scale-stage::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 43% 47% at 50% 52%,
+    transparent 37%,
+    #f5c77926 72%,
+    transparent 100%
+  );
+}
+.vessel-scale-stage .vessel-svg {
+  pointer-events: none;
+  position: relative;
+  z-index: 3;
+}
+.vessel-scale-stage .vessel-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.fluid-layer {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  inset: -21.153846% 0 0;
+}
+.fluid-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vessel-scene[data-spectrum="true"] .fluid-layer {
+  filter: hue-rotate(calc((var(--spectrum-hue) - 196) * 1deg));
+}
+.vessel-hit-path {
+  pointer-events: all;
+}
+/* Only the enlarged targets behind the facets may take a near miss.
+   The focus ring inside each gem must not intercept its neighbours. */
+.vpFrontBody .pool-crystal,
+.vpFrontBody .crystal-bed circle[fill="transparent"] {
+  pointer-events: auto;
+}
+.vpMistLayer,
+.vpSpoutGlow,
+.vpSpoutSpark {
+  pointer-events: none;
+}
+.vpSpoutGlow,
+.vpSpoutSpark {
+  transition: opacity 0.2s;
+}
 .vessel-art {
+  overflow-x: clip;
+  overflow-clip-margin: 2vw;
   position: relative;
   isolation: isolate;
   touch-action: pan-y pinch-zoom;
@@ -2804,4 +2872,64 @@ textarea::-webkit-scrollbar-corner,
     width: 100%;
     justify-content: center;
   }
+}
+
+.fluid-controls .appearance-setting-head button {
+  font-size: 12px;
+  color: var(--accent);
+}
+.fluid-controls fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(235px, 40%)), 1fr)
+  );
+  gap: 18px 24px;
+}
+.fluid-controls fieldset:disabled {
+  opacity: 0.52;
+}
+.fluid-controls fieldset > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: space-between;
+}
+.fluid-controls fieldset span,
+.fluid-controls small {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.fluid-controls output {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.fluid-controls .segmented {
+  display: flex;
+  flex-wrap: wrap;
+}
+.fluid-controls .segmented button {
+  flex: 1 1 auto;
+  padding: 8px;
+  font-size: 12px;
+}
+.fluid-controls input[type="range"],
+.admin-form .fluid-controls input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  padding: 0;
+  min-height: 22px;
+  height: 22px;
+  cursor: pointer;
+  border: 0;
+  box-shadow: none;
+}
+.fluid-controls fieldset:disabled input[type="range"] {
+  cursor: default;
 }
